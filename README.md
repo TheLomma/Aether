@@ -1,23 +1,26 @@
 # Aether
 
-Ein stiller, mystischer Zeiger (Zeigefinger / Zeigestock).
+Ein stiller, mystischer Zeiger (Zeigestock), der sich um eine zentrale Schraube dreht.
 
 Die Web-App nutzt den Kompass des Smartphones, zeigt aber zunächst keine konkrete Richtung.  
 Sie kann als Progressive Web App auf dem Home-Bildschirm von iPhone und Android abgelegt werden.
 
-## Funktionen
+## Gesten
 
-- **Startzustand**: Der Zeiger schwankt sanft und zeigt keine feste Richtung.
-- **Aktivieren**: Tippe in die Mitte des Bildschirms → der Zeiger richtet sich aus.
-- **Richtung geheim festlegen**: Tippe vorher unauffällig an den Rand des Bildschirms:
+- **Mitte tippen**: Aktivieren (der Zeiger sucht sich langsam die Position und richtet sich aus)
+- **Doppel-Tipp in die Mitte**: Aktivieren oder wieder in den schwingenden Zustand zurückschalten (ohne Richtung zu verlieren)
+- **Rand tippen** (vorher, unauffällig) + dezente Bestätigung (kurzes Aufleuchten):
   - Oben → Norden
   - Unten → Süden
   - Links → Westen
   - Rechts → Osten
-- **Reset**:
-  - Tippe mit zwei Fingern gleichzeitig, oder
-  - Tippe 5× schnell auf das kleine Symbol unten rechts  
-    → es erscheint kurz der Hinweis „zurückgesetzt“.
+- **Zwei Finger gleichzeitig tippen**: Normaler Reset (Richtung auf Norden, zurück zum schwingenden Zustand)
+- **3× schnell auf das kleine Symbol unten rechts tippen**: Versteckte Status-Anzeige (zeigt kurz N/O/S/W)
+- **5× schnell auf das kleine Symbol unten rechts tippen**: Normaler Reset mit kurzem Hinweis
+- **10× schnell irgendwo auf den Bildschirm tippen**: Cache leeren und Seite neu laden
+
+Die letzte gewählte Richtung wird gespeichert und beim nächsten Öffnen wiederhergestellt.  
+Ohne vorheriges Tippen auf den Rand ist die Richtung immer Norden.
 
 ## Auf dem Home-Bildschirm installieren
 
@@ -34,7 +37,7 @@ Sie kann als Progressive Web App auf dem Home-Bildschirm von iPhone und Android 
 ## Kompass-Berechtigung
 
 Beim ersten Aktivieren fragt das Gerät (besonders iPhone) nach der Berechtigung für die Geräteorientierung.  
-Diese muss erlaubt werden, damit der Zeiger die Richtung finden kann.
+Diese muss erlaubt werden.
 
 ## Deployment auf Vercel
 

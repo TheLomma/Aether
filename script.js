@@ -7,41 +7,56 @@ let currentHeading = 0;
 let permissionGranted = false;
 let logoTapCount = 0;
 let logoTapTimer = null;
+let lastTapTime = 0;
+let searching = false;
 
 const pointer = document.getElementById('pointer');
 const logo = document.getElementById('logo');
 const hint = document.getElementById('hint');
 
+// Letzte Richtung laden
+if (localStorage.getItem('aetherDirection')) {
+  targetDirection = parseInt(localStorage.getItem('aetherDirection'), 10) || 0;
+}
+
+function saveDirection() {
+  localStorage.setItem('aetherDirection', targetDirection);
+}
+
 // --- Kompass-Heading ermitteln (iOS + Android) ---
 function getHeading(event) {
   if (event.webkitCompassHeading != null && !isNaN(event.webkitCompassHeading)) {
-    return event.webkitCompassHeading; // iOS: bereits korrekter Heading 0-360
+    return event.webkitCompassHeading;
   }
   if (event.alpha == null) return currentHeading;
-
-  // Android / Standard: absolute alpha
   if (event.absolute) {
     return (360 - event.alpha) % 360;
   }
-
-  // Fallback
   return (360 - event.alpha) % 360;
 }
 
 function onOrientation(event) {
   currentHeading = getHeading(event);
-  if (isActive) {
+  if (isActive && !searching) {
     updatePointer();
   }
 }
 
 function updatePointer() {
-  // Der Zeigefinger soll relativ zum Bildschirm so rotieren,
-  // dass die Spitze in Richtung der gewählten Himmelsrichtung zeigt.
-  // CSS rotate ist im Uhrzeigersinn positiv.
-  // Transform-Origin ist am unteren Ende (Ansatz des Fingers).
   let angle = (targetDirection - currentHeading + 360) % 360;
   pointer.style.transform = `rotate(${angle}deg)`;
+}
+
+// Dezente Bestätigung
+function subtleConfirm() {
+  pointer.style.filter = 'drop-shadow(0 0 22px rgba(201, 168, 108, 0.8))';
+  setTimeout(() => {
+    if (isActive) {
+      pointer.style.filter = 'drop-shadow(0 0 16px rgba(201, 168, 108, 0.55))';
+    } else {
+      pointer.style.filter = 'drop-shadow(0 0 10px rgba(201, 168, 108, 0.35))';
+    }
+  }, 350);
 }
 
 // --- Berechtigung anfordern (iOS) ---
@@ -63,12 +78,35 @@ async function requestPermission() {
     }
     return false;
   } else {
-    // Android oder ältere Geräte
     permissionGranted = true;
     window.addEventListener('deviceorientationabsolute', onOrientation, true);
     window.addEventListener('deviceorientation', onOrientation, true);
     return true;
   }
+}
+
+// Suchen-Animation
+async function searchAnimation() {
+  searching = true;
+  pointer.classList.remove('idle');
+  const start = performance.now();
+  const duration = 1800; // nicht zu langsam
+  const startAngle = -40;
+  const endAngle = (targetDirection - currentHeading + 360) % 360;
+
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+    const angle = startAngle + (endAngle - startAngle) * ease;
+    pointer.style.transform = `rotate(${angle}deg)`;
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      searching = false;
+      updatePointer();
+    }
+  }
+  requestAnimationFrame(step);
 }
 
 // --- Aktivieren ---
@@ -82,15 +120,27 @@ async function activate() {
   }
 
   isActive = true;
-  pointer.classList.remove('idle');
   pointer.classList.add('active');
-  updatePointer();
+  await searchAnimation();
+}
+
+// --- Toggle (Doppel-Tipp) ---
+function toggleActive() {
+  if (isActive) {
+    isActive = false;
+    pointer.classList.add('idle');
+    pointer.classList.remove('active');
+    pointer.style.transform = '';
+  } else {
+    activate();
+  }
 }
 
 // --- Reset ---
 function reset() {
   isActive = false;
   targetDirection = 0;
+  saveDirection();
   pointer.classList.add('idle');
   pointer.classList.remove('active');
   pointer.style.transform = '';
@@ -103,11 +153,46 @@ function showHint(text) {
   setTimeout(() => hint.classList.remove('show'), 1400);
 }
 
-// --- Touch / Klick Handling ---
+function showStatus() {
+  const dirs = {0: 'N', 90: 'O', 180: 'S', 270: 'W'};
+  showHint(dirs[targetDirection] || 'N');
+}
+
+// --- Hard Reset ---
+let hardResetTapCount = 0;
+let hardResetTimer = null;
+
+async function hardReset() {
+  showHint('neu geladen');
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    for (const reg of regs) {
+      await reg.unregister();
+    }
+  }
+  if ('caches' in window) {
+    const names = await caches.keys();
+    for (const name of names) {
+      await caches.delete(name);
+    }
+  }
+  setTimeout(() => {
+    window.location.reload(true);
+  }, 400);
+}
+
 function handlePointer(e) {
-  // Zwei-Finger-Tap = Reset
   if (e.touches && e.touches.length >= 2) {
     reset();
+    return;
+  }
+
+  hardResetTapCount++;
+  clearTimeout(hardResetTimer);
+  hardResetTimer = setTimeout(() => { hardResetTapCount = 0; }, 3500);
+  if (hardResetTapCount >= 10) {
+    hardResetTapCount = 0;
+    hardReset();
     return;
   }
 
@@ -121,31 +206,51 @@ function handlePointer(e) {
   const centerY = h / 2;
   const dist = Math.hypot(x - centerX, y - centerY);
 
-  // Mitte tippen → aktivieren
+  // Mitte
   if (dist < Math.min(w, h) * 0.28) {
-    activate();
+    const now = Date.now();
+    if (now - lastTapTime < 400) {
+      // Doppel-Tipp
+      toggleActive();
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+      setTimeout(() => {
+        if (lastTapTime === now) {
+          activate();
+        }
+      }, 400);
+    }
     return;
   }
 
-  // Ränder tippen → Richtung festlegen (unauffällig)
+  // Ränder → Richtung + dezente Bestätigung
   const margin = Math.min(w, h) * 0.22;
+  let changed = false;
   if (y < margin) {
-    targetDirection = 0; // Norden
+    targetDirection = 0;
+    changed = true;
   } else if (y > h - margin) {
-    targetDirection = 180; // Süden
+    targetDirection = 180;
+    changed = true;
   } else if (x < margin) {
-    targetDirection = 270; // Westen
+    targetDirection = 270;
+    changed = true;
   } else if (x > w - margin) {
-    targetDirection = 90; // Osten
+    targetDirection = 90;
+    changed = true;
   }
 
-  // Wenn schon aktiv, sofort aktualisieren
-  if (isActive) {
-    updatePointer();
+  if (changed) {
+    saveDirection();
+    subtleConfirm();
+    if (isActive) {
+      updatePointer();
+    }
   }
 }
 
-// Logo 5x tippen = Reset mit Hinweis
+// Logo 5x = Reset, 3x = Status
 logo.addEventListener('click', (e) => {
   e.stopPropagation();
   logoTapCount++;
@@ -155,17 +260,16 @@ logo.addEventListener('click', (e) => {
   if (logoTapCount >= 5) {
     logoTapCount = 0;
     reset();
+  } else if (logoTapCount === 3) {
+    showStatus();
   }
 });
 
-// Events
 document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
-// Startzustand
 pointer.classList.add('idle');
 
-// Optional: Service Worker registrieren für bessere PWA-Erfahrung
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
