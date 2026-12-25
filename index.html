@@ -51,19 +51,69 @@
       <div class="settings-inner">
         <h3>Einstellungen</h3>
         <label>Dreh-Stärke <input type="range" id="setRotation" min="0.5" max="2" step="0.1" value="1"></label>
-        <label>Reset nach (Sek.) <input type="range" id="setTimeout" min="10" max="120" step="5" value="30"></label>
+        <label>Reset nach <span id="valTimeout">30</span> Sek. <input type="range" id="setTimeout" min="10" max="120" step="5" value="30"></label>
         <label>Vor-Bewegung <input type="range" id="setSway" min="0" max="10" step="1" value="3"></label>
-        <label>Start-Verzögerung (Sek.) <input type="range" id="setDelay" min="0" max="10" step="1" value="0"></label>
+        <label>Start-Verzögerung <span id="valDelay">0</span> Sek. <input type="range" id="setDelay" min="0" max="10" step="1" value="0"></label>
+        <label>Helligkeit <input type="range" id="setBrightness" min="0.6" max="1.4" step="0.1" value="1"></label>
+        <label>Größe <input type="range" id="setSize" min="0.7" max="1.5" step="0.1" value="1"></label>
+        <label><input type="checkbox" id="setParticles" checked> Partikel</label>
+        <label><input type="checkbox" id="setBgMove" checked> Hintergrund-Bewegung</label>
         <label><input type="checkbox" id="setSound"> Sound</label>
         <label><input type="checkbox" id="setFullscreen"> Vollbild</label>
+        <label>Sprache
+          <select id="setLang">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>Standard-Richtung
+          <select id="setDefaultDir">
+            <option value="0">Norden</option>
+            <option value="90">Osten</option>
+            <option value="180">Süden</option>
+            <option value="270">Westen</option>
+          </select>
+        </label>
+        <label>Reset-Geste
+          <select id="setResetGesture">
+            <option value="both">2- oder 3-Finger</option>
+            <option value="2">nur 2-Finger</option>
+            <option value="3">nur 3-Finger</option>
+          </select>
+        </label>
+        <label>Menü öffnen
+          <select id="setMenuGesture">
+            <option value="4">4× tippen</option>
+            <option value="5">5× tippen</option>
+            <option value="long">Langdruck</option>
+          </select>
+        </label>
         <label>Schrauben-Design
           <select id="setPivot">
             <option value="default">Standard</option>
             <option value="minimal">Minimal</option>
             <option value="ring">Doppelring</option>
             <option value="dot">Punkt</option>
+            <option value="cross">Kreuz</option>
+            <option value="none">Unsichtbar</option>
           </select>
         </label>
+        <label>Zeiger-Farbe
+          <select id="setColor">
+            <option value="gold">Gold</option>
+            <option value="silver">Silber</option>
+            <option value="copper">Kupfer</option>
+          </select>
+        </label>
+        <label>Hintergrund
+          <select id="setBgTint">
+            <option value="neutral">Neutral</option>
+            <option value="warm">Wärmer</option>
+            <option value="cool">Kühler</option>
+          </select>
+        </label>
+        <div id="countdownDisplay" style="text-align:center; font-size:12px; color:rgba(201,168,108,0.4); margin-top:8px;"></div>
+        <button id="closeSettings">Schließen</button>
         <button id="closeSettings">Schließen</button>
       </div>
     </div>

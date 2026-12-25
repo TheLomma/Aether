@@ -1,4 +1,4 @@
-const CACHE = 'aether-v14';
+const CACHE = 'aether-v16';
 const ASSETS = [
   '/',
   '/index.html',

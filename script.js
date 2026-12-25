@@ -252,13 +252,15 @@ async function hardReset() {
 }
 
 function handlePointer(e) {
-  // Zwei- oder Drei-Finger-Tap = Reset
-  if (e.touches && e.touches.length >= 2) {
+  const fingers = e.touches ? e.touches.length : 1;
+  const resetOk = (settings.resetGesture === 'both' && fingers >= 2) ||
+                  (settings.resetGesture === '2' && fingers === 2) ||
+                  (settings.resetGesture === '3' && fingers === 3);
+  if (resetOk) {
     reset();
     return;
   }
 
-  // Aktivität zurücksetzen
   resetInactivityTimer();
 
   hardResetTapCount++;
@@ -330,10 +332,29 @@ let settings = {
   timeout: 30,
   sway: 3,
   delay: 0,
+  brightness: 1,
+  size: 1,
+  particles: true,
+  bgMove: true,
   sound: false,
   fullscreen: false,
-  pivot: 'default'
+  lang: 'de',
+  defaultDir: 0,
+  resetGesture: 'both',
+  menuGesture: '4',
+  pivot: 'default',
+  color: 'gold',
+  bgTint: 'neutral'
 };
+
+const texts = {
+  de: { reset: 'zurückgesetzt', calibrated: 'kalibriert', permission: 'Berechtigung benötigt', loaded: 'neu geladen' },
+  en: { reset: 'reset', calibrated: 'calibrated', permission: 'permission needed', loaded: 'reloaded' }
+};
+
+function t(key) {
+  return texts[settings.lang]?.[key] || texts.de[key] || key;
+}
 
 function loadSettings() {
   const saved = localStorage.getItem('aetherSettings');
@@ -351,33 +372,82 @@ function applySettings() {
   inactivityTimeout = settings.timeout * 1000;
   const pivot = document.getElementById('pivot');
   pivot.className = settings.pivot === 'default' ? '' : settings.pivot;
+  const app = document.getElementById('app');
+  app.classList.remove('bg-warm', 'bg-cool');
+  if (settings.bgTint === 'warm') app.classList.add('bg-warm');
+  if (settings.bgTint === 'cool') app.classList.add('bg-cool');
+  pointer.classList.remove('color-silver', 'color-copper');
+  if (settings.color === 'silver') pointer.classList.add('color-silver');
+  if (settings.color === 'copper') pointer.classList.add('color-copper');
+  pointer.style.filter = `brightness(${settings.brightness}) drop-shadow(0 6px 12px rgba(0,0,0,0.25))`;
+  pointer.style.transform = `scale(${settings.size})`;
+  document.getElementById('app').style.setProperty('--bg-move', settings.bgMove ? '1' : '0');
   if (settings.fullscreen && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
   }
+  if (!settings.particles) document.getElementById('particles').style.display = 'none';
+  else document.getElementById('particles').style.display = '';
 }
 
 function openSettings() {
   document.getElementById('settings').classList.remove('hidden');
   document.getElementById('setRotation').value = settings.rotation;
   document.getElementById('setTimeout').value = settings.timeout;
+  document.getElementById('valTimeout').textContent = settings.timeout;
   document.getElementById('setSway').value = settings.sway;
   document.getElementById('setDelay').value = settings.delay;
+  document.getElementById('valDelay').textContent = settings.delay;
+  document.getElementById('setBrightness').value = settings.brightness;
+  document.getElementById('setSize').value = settings.size;
+  document.getElementById('setParticles').checked = settings.particles;
+  document.getElementById('setBgMove').checked = settings.bgMove;
   document.getElementById('setSound').checked = settings.sound;
   document.getElementById('setFullscreen').checked = settings.fullscreen;
+  document.getElementById('setLang').value = settings.lang;
+  document.getElementById('setDefaultDir').value = settings.defaultDir;
+  document.getElementById('setResetGesture').value = settings.resetGesture;
+  document.getElementById('setMenuGesture').value = settings.menuGesture;
   document.getElementById('setPivot').value = settings.pivot;
+  document.getElementById('setColor').value = settings.color;
+  document.getElementById('setBgTint').value = settings.bgTint;
+  updateCountdownDisplay();
 }
+
+document.getElementById('setTimeout').addEventListener('input', (e) => {
+  document.getElementById('valTimeout').textContent = e.target.value;
+});
+document.getElementById('setDelay').addEventListener('input', (e) => {
+  document.getElementById('valDelay').textContent = e.target.value;
+});
 
 function closeSettings() {
   settings.rotation = parseFloat(document.getElementById('setRotation').value);
   settings.timeout = parseInt(document.getElementById('setTimeout').value, 10);
   settings.sway = parseInt(document.getElementById('setSway').value, 10);
   settings.delay = parseInt(document.getElementById('setDelay').value, 10);
+  settings.brightness = parseFloat(document.getElementById('setBrightness').value);
+  settings.size = parseFloat(document.getElementById('setSize').value);
+  settings.particles = document.getElementById('setParticles').checked;
+  settings.bgMove = document.getElementById('setBgMove').checked;
   settings.sound = document.getElementById('setSound').checked;
   settings.fullscreen = document.getElementById('setFullscreen').checked;
+  settings.lang = document.getElementById('setLang').value;
+  settings.defaultDir = parseInt(document.getElementById('setDefaultDir').value, 10);
+  settings.resetGesture = document.getElementById('setResetGesture').value;
+  settings.menuGesture = document.getElementById('setMenuGesture').value;
   settings.pivot = document.getElementById('setPivot').value;
+  settings.color = document.getElementById('setColor').value;
+  settings.bgTint = document.getElementById('setBgTint').value;
   saveSettings();
   applySettings();
   document.getElementById('settings').classList.add('hidden');
+}
+
+function updateCountdownDisplay() {
+  const el = document.getElementById('countdownDisplay');
+  if (!el || !isActive) { if (el) el.textContent = ''; return; }
+  // simple remaining display placeholder
+  el.textContent = settings.lang === 'en' ? 'auto-reset active' : 'Auto-Reset aktiv';
 }
 
 document.getElementById('closeSettings').addEventListener('click', closeSettings);
