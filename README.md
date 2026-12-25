@@ -1,14 +1,14 @@
 # Aether
 
-Ein stilles, mystisches Pendel.
+Ein stiller, mystischer Zeiger (Zeigefinger / Zeigestock).
 
 Die Web-App nutzt den Kompass des Smartphones, zeigt aber zunächst keine konkrete Richtung.  
 Sie kann als Progressive Web App auf dem Home-Bildschirm von iPhone und Android abgelegt werden.
 
 ## Funktionen
 
-- **Startzustand**: Das Pendel schwingt sanft und zeigt keine feste Richtung.
-- **Aktivieren**: Tippe in die Mitte des Bildschirms → das Pendel richtet sich aus.
+- **Startzustand**: Der Zeiger schwankt sanft und zeigt keine feste Richtung.
+- **Aktivieren**: Tippe in die Mitte des Bildschirms → der Zeiger richtet sich aus.
 - **Richtung geheim festlegen**: Tippe vorher unauffällig an den Rand des Bildschirms:
   - Oben → Norden
   - Unten → Süden
@@ -34,7 +34,7 @@ Sie kann als Progressive Web App auf dem Home-Bildschirm von iPhone und Android 
 ## Kompass-Berechtigung
 
 Beim ersten Aktivieren fragt das Gerät (besonders iPhone) nach der Berechtigung für die Geräteorientierung.  
-Diese muss erlaubt werden, damit das Pendel die Richtung finden kann.
+Diese muss erlaubt werden, damit der Zeiger die Richtung finden kann.
 
 ## Deployment auf Vercel
 

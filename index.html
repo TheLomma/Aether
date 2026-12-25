@@ -10,15 +10,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0a0a12">
-  <meta name="description" content="Ein stilles Pendel">
+  <meta name="description" content="Ein stiller Zeiger">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
-    <div id="pendulum-wrapper">
-      <div id="pendulum">
-        <div id="string"></div>
-        <div id="bob"></div>
+    <div id="pointer-wrapper">
+      <div id="pointer">
+        <svg viewBox="0 0 100 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- Zeigefinger / Zeigestock-Spitze -->
+          <path d="M50 20 
+                   C 42 20, 38 32, 38 48
+                   L 38 180
+                   C 38 190, 42 198, 50 198
+                   C 58 198, 62 190, 62 180
+                   L 62 48
+                   C 62 32, 58 20, 50 20 Z"
+                fill="none" stroke="#c9a86c" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Fingerspitze etwas abgerundet / markiert -->
+          <ellipse cx="50" cy="28" rx="9" ry="12" fill="none" stroke="#c9a86c" stroke-width="1.8"/>
+          <!-- leichter Schatten / Tiefe am Ansatz -->
+          <path d="M42 175 L 58 175" stroke="#c9a86c" stroke-width="1.2" opacity="0.5"/>
+        </svg>
       </div>
     </div>
     <div id="logo" aria-hidden="true">✧</div>

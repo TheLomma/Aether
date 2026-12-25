@@ -1,4 +1,4 @@
-// Aether – Mystisches Pendel
+// Aether – Mystischer Zeiger
 // Nutzt den Kompass des Geräts, zeigt aber zunächst keine konkrete Richtung.
 
 let isActive = false;
@@ -8,8 +8,7 @@ let permissionGranted = false;
 let logoTapCount = 0;
 let logoTapTimer = null;
 
-const pendulum = document.getElementById('pendulum');
-const bob = document.getElementById('bob');
+const pointer = document.getElementById('pointer');
 const logo = document.getElementById('logo');
 const hint = document.getElementById('hint');
 
@@ -32,17 +31,17 @@ function getHeading(event) {
 function onOrientation(event) {
   currentHeading = getHeading(event);
   if (isActive) {
-    updatePendulum();
+    updatePointer();
   }
 }
 
-function updatePendulum() {
-  // Der Pendel soll relativ zum Bildschirm so rotieren,
-  // dass der Bob in Richtung der gewählten Himmelsrichtung zeigt.
+function updatePointer() {
+  // Der Zeigefinger soll relativ zum Bildschirm so rotieren,
+  // dass die Spitze in Richtung der gewählten Himmelsrichtung zeigt.
   // CSS rotate ist im Uhrzeigersinn positiv.
+  // Transform-Origin ist am unteren Ende (Ansatz des Fingers).
   let angle = (targetDirection - currentHeading + 360) % 360;
-  // Optionaler Feintuning-Offset falls nötig (hier 0)
-  pendulum.style.transform = `rotate(${angle}deg)`;
+  pointer.style.transform = `rotate(${angle}deg)`;
 }
 
 // --- Berechtigung anfordern (iOS) ---
@@ -83,18 +82,18 @@ async function activate() {
   }
 
   isActive = true;
-  pendulum.classList.remove('idle');
-  bob.classList.add('active');
-  updatePendulum();
+  pointer.classList.remove('idle');
+  pointer.classList.add('active');
+  updatePointer();
 }
 
 // --- Reset ---
 function reset() {
   isActive = false;
   targetDirection = 0;
-  pendulum.classList.add('idle');
-  pendulum.style.transform = '';
-  bob.classList.remove('active');
+  pointer.classList.add('idle');
+  pointer.classList.remove('active');
+  pointer.style.transform = '';
   showHint('zurückgesetzt');
 }
 
@@ -142,7 +141,7 @@ function handlePointer(e) {
 
   // Wenn schon aktiv, sofort aktualisieren
   if (isActive) {
-    updatePendulum();
+    updatePointer();
   }
 }
 
@@ -164,7 +163,7 @@ document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
 // Startzustand
-pendulum.classList.add('idle');
+pointer.classList.add('idle');
 
 // Optional: Service Worker registrieren für bessere PWA-Erfahrung
 if ('serviceWorker' in navigator) {
