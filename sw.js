@@ -1,10 +1,11 @@
-const CACHE = 'aether-v4';
+const CACHE = 'aether-v6';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/script.js',
   '/manifest.json',
+  '/pointer-hand.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
