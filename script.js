@@ -42,8 +42,19 @@ function onOrientation(event) {
   }
 }
 
+let offset = 0; // manueller Kalibrierungs-Offset in Grad
+
+// Offset laden
+if (localStorage.getItem('aetherOffset')) {
+  offset = parseFloat(localStorage.getItem('aetherOffset')) || 0;
+}
+
+function saveOffset() {
+  localStorage.setItem('aetherOffset', offset);
+}
+
 function updatePointer() {
-  let angle = (targetDirection - currentHeading + 360) % 360;
+  let angle = (targetDirection - currentHeading + offset + 360) % 360;
   pointer.style.transform = `rotate(${angle}deg)`;
 }
 
@@ -97,7 +108,7 @@ async function searchAnimation() {
   const searchDuration = 1600;
   const settleDuration = 1100;
   const startAngle = -35;
-  const targetAngle = (targetDirection - currentHeading + 360) % 360;
+  const targetAngle = (targetDirection - currentHeading + offset + 360) % 360;
 
   function step(now) {
     const elapsed = now - start;
@@ -284,14 +295,21 @@ function handlePointer(e) {
   }
 }
 
-// Logo 5x = Reset, 3x = Status
+// Logo: 3x = Status, 5x = Reset, 7x = Kalibrierung
 logo.addEventListener('click', (e) => {
   e.stopPropagation();
   logoTapCount++;
   clearTimeout(logoTapTimer);
   logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2000);
 
-  if (logoTapCount >= 5) {
+  if (logoTapCount >= 7) {
+    logoTapCount = 0;
+    // Kalibrierung: aktuellen Heading als Offset speichern, sodass die aktuelle Ausrichtung als Norden gilt
+    offset = (currentHeading - targetDirection + 360) % 360;
+    saveOffset();
+    showHint('kalibriert');
+    if (isActive) updatePointer();
+  } else if (logoTapCount >= 5) {
     logoTapCount = 0;
     reset();
   } else if (logoTapCount === 3) {
