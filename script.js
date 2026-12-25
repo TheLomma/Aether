@@ -85,26 +85,38 @@ async function requestPermission() {
   }
 }
 
-// Suchen-Animation
+// Suchen-Animation mit Nachschwingen
 async function searchAnimation() {
   searching = true;
   pointer.classList.remove('idle');
   const start = performance.now();
-  const duration = 1800; // nicht zu langsam
-  const startAngle = -40;
-  const endAngle = (targetDirection - currentHeading + 360) % 360;
+  const searchDuration = 1600;
+  const settleDuration = 900;
+  const startAngle = -35;
+  const targetAngle = (targetDirection - currentHeading + 360) % 360;
 
   function step(now) {
-    const t = Math.min((now - start) / duration, 1);
-    const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-    const angle = startAngle + (endAngle - startAngle) * ease;
-    pointer.style.transform = `rotate(${angle}deg)`;
-    if (t < 1) {
-      requestAnimationFrame(step);
+    const elapsed = now - start;
+    let angle;
+
+    if (elapsed < searchDuration) {
+      // Suchphase
+      const t = elapsed / searchDuration;
+      const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      angle = startAngle + (targetAngle - startAngle) * ease;
+    } else if (elapsed < searchDuration + settleDuration) {
+      // Nachschwingen (leichtes Überschwingen und Einpendeln)
+      const t = (elapsed - searchDuration) / settleDuration;
+      const overshoot = Math.sin(t * Math.PI * 2.2) * (1 - t) * 8;
+      angle = targetAngle + overshoot;
     } else {
       searching = false;
       updatePointer();
+      return;
     }
+
+    pointer.style.transform = `rotate(${angle}deg)`;
+    requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
