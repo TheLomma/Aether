@@ -163,6 +163,7 @@ async function activate() {
   isActive = true;
   pointer.classList.add('active');
   spawnParticles();
+  resetInactivityTimer();
   await searchAnimation();
 }
 
@@ -179,6 +180,19 @@ function toggleActive() {
 }
 
 // --- Reset ---
+// --- Inaktivitäts-Timer (1 Minute) ---
+let inactivityTimer = null;
+
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  if (isActive) {
+    inactivityTimer = setTimeout(() => {
+      reset();
+      showHint('zurückgesetzt');
+    }, 60000); // 1 Minute
+  }
+}
+
 function reset() {
   isActive = false;
   targetDirection = 0;
@@ -189,6 +203,7 @@ function reset() {
   document.getElementById('bg-glow').classList.remove('active');
   document.getElementById('pivot').classList.remove('active');
   document.getElementById('particles').classList.remove('show');
+  clearTimeout(inactivityTimer);
   showHint('zurückgesetzt');
 }
 
@@ -227,10 +242,14 @@ async function hardReset() {
 }
 
 function handlePointer(e) {
+  // Zwei- oder Drei-Finger-Tap = Reset
   if (e.touches && e.touches.length >= 2) {
     reset();
     return;
   }
+
+  // Aktivität zurücksetzen
+  resetInactivityTimer();
 
   hardResetTapCount++;
   clearTimeout(hardResetTimer);
