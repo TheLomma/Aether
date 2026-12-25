@@ -124,8 +124,8 @@ html, body {
 
 #pointer {
   position: absolute;
-  width: 165px;
-  height: 270px;
+  width: 330px;
+  height: 540px;
   transform-origin: center center;
   transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   will-change: transform;
