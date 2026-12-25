@@ -105,8 +105,8 @@ async function searchAnimation() {
   document.getElementById('pivot').classList.add('active');
 
   const start = performance.now();
-  const searchDuration = 1600;
-  const settleDuration = 1100;
+  const searchDuration = 1400;
+  const settleDuration = 1000;
   const startAngle = -35;
   const targetAngle = (targetDirection - currentHeading + offset + 360) % 360;
 

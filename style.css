@@ -124,25 +124,51 @@ html, body {
 
 #pointer {
   position: absolute;
-  width: 330px;
-  height: 540px;
+  width: 231px;
+  height: 378px;
   transform-origin: center center;
-  transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 1.4s cubic-bezier(0.22, 0.61, 0.36, 1);
   will-change: transform;
-  filter: drop-shadow(0 0 8px rgba(201, 168, 108, 0.3));
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 8px rgba(201, 168, 108, 0.3));
   z-index: 5;
 }
 
 #pointer.idle {
-  animation: gentleSway 9s ease-in-out infinite;
+  animation: gentleSway 14s ease-in-out infinite;
   transition: none;
 }
 
 @keyframes gentleSway {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  30% { transform: rotate(3deg) translateY(-2px); }
-  60% { transform: rotate(-2deg) translateY(1px); }
-  80% { transform: rotate(2.5deg) translateY(-1px); }
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  25% { transform: rotate(2.5deg) translateY(-1px); }
+  50% { transform: rotate(-1.5deg) translateY(1px); }
+  75% { transform: rotate(2deg) translateY(-0.5px); }
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #12121e 0%, #0a0a12 70%);
+  overflow: hidden;
+}
+
+#app::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 40% 50%, rgba(201,168,108,0.04) 0%, transparent 50%);
+  animation: slowGlow 18s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes slowGlow {
+  0% { opacity: 0.3; transform: scale(1); }
+  100% { opacity: 0.6; transform: scale(1.05); }
 }
 
 #pointer.active {
