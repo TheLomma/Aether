@@ -164,6 +164,16 @@ async function activate() {
   pointer.classList.add('active');
   spawnParticles();
   resetInactivityTimer();
+
+  if (settings.delay > 0) {
+    showHint(settings.delay + 's');
+    await new Promise(r => setTimeout(r, settings.delay * 1000));
+  }
+
+  if (settings.sound) {
+    try { new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=').play().catch(()=>{}); } catch(e) {}
+  }
+
   await searchAnimation();
 }
 
@@ -314,7 +324,65 @@ function handlePointer(e) {
   }
 }
 
-// Logo: 3x = Status, 5x = Reset, 7x = Kalibrierung
+// --- Einstellungen ---
+let settings = {
+  rotation: 1,
+  timeout: 30,
+  sway: 3,
+  delay: 0,
+  sound: false,
+  fullscreen: false,
+  pivot: 'default'
+};
+
+function loadSettings() {
+  const saved = localStorage.getItem('aetherSettings');
+  if (saved) {
+    try { settings = { ...settings, ...JSON.parse(saved) }; } catch(e) {}
+  }
+  applySettings();
+}
+
+function saveSettings() {
+  localStorage.setItem('aetherSettings', JSON.stringify(settings));
+}
+
+function applySettings() {
+  inactivityTimeout = settings.timeout * 1000;
+  const pivot = document.getElementById('pivot');
+  pivot.className = settings.pivot === 'default' ? '' : settings.pivot;
+  if (settings.fullscreen && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+function openSettings() {
+  document.getElementById('settings').classList.remove('hidden');
+  document.getElementById('setRotation').value = settings.rotation;
+  document.getElementById('setTimeout').value = settings.timeout;
+  document.getElementById('setSway').value = settings.sway;
+  document.getElementById('setDelay').value = settings.delay;
+  document.getElementById('setSound').checked = settings.sound;
+  document.getElementById('setFullscreen').checked = settings.fullscreen;
+  document.getElementById('setPivot').value = settings.pivot;
+}
+
+function closeSettings() {
+  settings.rotation = parseFloat(document.getElementById('setRotation').value);
+  settings.timeout = parseInt(document.getElementById('setTimeout').value, 10);
+  settings.sway = parseInt(document.getElementById('setSway').value, 10);
+  settings.delay = parseInt(document.getElementById('setDelay').value, 10);
+  settings.sound = document.getElementById('setSound').checked;
+  settings.fullscreen = document.getElementById('setFullscreen').checked;
+  settings.pivot = document.getElementById('setPivot').value;
+  saveSettings();
+  applySettings();
+  document.getElementById('settings').classList.add('hidden');
+}
+
+document.getElementById('closeSettings').addEventListener('click', closeSettings);
+
+// Logo 4x = Einstellungen
 logo.addEventListener('click', (e) => {
   e.stopPropagation();
   logoTapCount++;
@@ -323,7 +391,6 @@ logo.addEventListener('click', (e) => {
 
   if (logoTapCount >= 7) {
     logoTapCount = 0;
-    // Kalibrierung: aktuellen Heading als Offset speichern, sodass die aktuelle Ausrichtung als Norden gilt
     offset = (currentHeading - targetDirection + 360) % 360;
     saveOffset();
     showHint('kalibriert');
@@ -331,6 +398,8 @@ logo.addEventListener('click', (e) => {
   } else if (logoTapCount >= 5) {
     logoTapCount = 0;
     reset();
+  } else if (logoTapCount === 4) {
+    openSettings();
   } else if (logoTapCount === 3) {
     showStatus();
   }
@@ -340,6 +409,7 @@ document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
 pointer.classList.add('idle');
+loadSettings();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

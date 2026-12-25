@@ -195,17 +195,84 @@ html, body {
   opacity: 0.4;
 }
 
-#logo {
-  position: absolute;
-  bottom: 24px;
-  right: 24px;
+#settings {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 18, 0.92);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#settings.hidden {
+  display: none;
+}
+
+.settings-inner {
+  background: #1a1a28;
+  border: 1px solid rgba(201, 168, 108, 0.3);
+  border-radius: 12px;
+  padding: 24px 28px;
+  width: 85%;
+  max-width: 320px;
+  color: #e8e6f0;
   font-size: 14px;
-  color: rgba(201, 168, 108, 0.18);
+}
+
+.settings-inner h3 {
+  margin: 0 0 16px;
+  text-align: center;
+  color: #c9a86c;
+  letter-spacing: 0.1em;
+}
+
+.settings-inner label {
+  display: block;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.settings-inner input[type="range"] {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.settings-inner select, .settings-inner button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  background: #0a0a12;
+  color: #e8e6f0;
+  border: 1px solid rgba(201, 168, 108, 0.3);
+  border-radius: 6px;
+}
+
+.settings-inner button {
+  margin-top: 16px;
   cursor: pointer;
-  padding: 16px;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  z-index: 10;
+}
+
+#pivot.minimal {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: none;
+  background: #2a2a38;
+}
+
+#pivot.ring .ring, #pivot.ring .ring.inner {
+  border-width: 1.5px;
+  border-color: rgba(201, 168, 108, 0.5);
+}
+
+#pivot.dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: none;
+  background: #c9a86c;
+  box-shadow: none;
 }
 
 #hint {
