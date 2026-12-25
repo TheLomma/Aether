@@ -85,13 +85,17 @@ async function requestPermission() {
   }
 }
 
-// Suchen-Animation mit Nachschwingen
+// Suchen-Animation mit Nachschwingen und Partikeln
 async function searchAnimation() {
   searching = true;
   pointer.classList.remove('idle');
+  document.getElementById('particles').classList.add('show');
+  document.getElementById('bg-glow').classList.add('active');
+  document.getElementById('pivot').classList.add('active');
+
   const start = performance.now();
   const searchDuration = 1600;
-  const settleDuration = 900;
+  const settleDuration = 1100;
   const startAngle = -35;
   const targetAngle = (targetDirection - currentHeading + 360) % 360;
 
@@ -100,17 +104,17 @@ async function searchAnimation() {
     let angle;
 
     if (elapsed < searchDuration) {
-      // Suchphase
       const t = elapsed / searchDuration;
       const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
       angle = startAngle + (targetAngle - startAngle) * ease;
     } else if (elapsed < searchDuration + settleDuration) {
-      // Nachschwingen (leichtes Überschwingen und Einpendeln)
       const t = (elapsed - searchDuration) / settleDuration;
-      const overshoot = Math.sin(t * Math.PI * 2.2) * (1 - t) * 8;
+      // weicheres Federn
+      const overshoot = Math.sin(t * Math.PI * 1.8) * (1 - t) * 6.5;
       angle = targetAngle + overshoot;
     } else {
       searching = false;
+      document.getElementById('particles').classList.remove('show');
       updatePointer();
       return;
     }
@@ -119,6 +123,20 @@ async function searchAnimation() {
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
+}
+
+function spawnParticles() {
+  const container = document.getElementById('particles');
+  container.innerHTML = '';
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = (40 + Math.random() * 20) + '%';
+    p.style.top = (35 + Math.random() * 30) + '%';
+    p.style.animationDelay = (Math.random() * 2) + 's';
+    p.style.animationDuration = (3 + Math.random() * 2) + 's';
+    container.appendChild(p);
+  }
 }
 
 // --- Aktivieren ---
@@ -133,6 +151,7 @@ async function activate() {
 
   isActive = true;
   pointer.classList.add('active');
+  spawnParticles();
   await searchAnimation();
 }
 
@@ -156,6 +175,9 @@ function reset() {
   pointer.classList.add('idle');
   pointer.classList.remove('active');
   pointer.style.transform = '';
+  document.getElementById('bg-glow').classList.remove('active');
+  document.getElementById('pivot').classList.remove('active');
+  document.getElementById('particles').classList.remove('show');
   showHint('zurückgesetzt');
 }
 

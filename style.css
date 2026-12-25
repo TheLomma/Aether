@@ -23,68 +23,163 @@ html, body {
   align-items: center;
   justify-content: center;
   background: radial-gradient(ellipse at center, #12121e 0%, #0a0a12 70%);
+  overflow: hidden;
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bg-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,108,0.06) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bg-glow.active {
+  opacity: 1;
+}
+
+#particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+#particles.show {
+  opacity: 1;
+}
+
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(201,168,108,0.35);
+  border-radius: 50%;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+  50% { transform: translateY(-20px) scale(1.2); opacity: 0.6; }
 }
 
 #pointer-container {
   position: relative;
-  width: 300px;
-  height: 300px;
+  width: 320px;
+  height: 320px;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 5;
 }
 
 #pivot {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a3a50 0%, #1a1a28 70%);
-  border: 1.5px solid rgba(201, 168, 108, 0.6);
+  background: radial-gradient(circle at 35% 30%, #4a4a60 0%, #1a1a28 70%);
+  border: 1px solid rgba(201, 168, 108, 0.4);
   box-shadow: 
-    0 0 10px rgba(201, 168, 108, 0.35),
-    inset 0 0 5px rgba(0,0,0,0.7);
-  z-index: 3;
+    0 0 6px rgba(201, 168, 108, 0.2),
+    inset 0 0 6px rgba(0,0,0,0.8);
+  z-index: 6;
+  transition: box-shadow 0.8s ease;
+}
+
+#pivot.active {
+  box-shadow: 
+    0 0 14px rgba(201, 168, 108, 0.45),
+    inset 0 0 6px rgba(0,0,0,0.8);
+}
+
+.ring {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 0.5px solid rgba(201, 168, 108, 0.25);
+}
+
+.ring.inner {
+  inset: 7px;
+  border-color: rgba(201, 168, 108, 0.15);
 }
 
 #pointer {
   position: absolute;
-  width: 140px;
-  height: 220px;
-  transform-origin: center 70%;
+  width: 110px;
+  height: 180px;
+  transform-origin: center 65%;
   transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   will-change: transform;
-  filter: drop-shadow(0 0 12px rgba(201, 168, 108, 0.45));
-  z-index: 2;
+  filter: drop-shadow(0 0 8px rgba(201, 168, 108, 0.3));
+  z-index: 5;
 }
 
 #pointer.idle {
-  animation: gentleSway 7s ease-in-out infinite;
+  animation: gentleSway 9s ease-in-out infinite;
   transition: none;
 }
 
 @keyframes gentleSway {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(6deg); }
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  30% { transform: rotate(3deg) translateY(-2px); }
+  60% { transform: rotate(-2deg) translateY(1px); }
+  80% { transform: rotate(2.5deg) translateY(-1px); }
 }
 
 #pointer.active {
-  filter: drop-shadow(0 0 18px rgba(201, 168, 108, 0.6));
+  filter: drop-shadow(0 0 14px rgba(201, 168, 108, 0.5)) brightness(1.05);
+}
+
+#pointer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+#thin-line {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 1px;
+  height: 55%;
+  background: linear-gradient(to bottom, rgba(201,168,108,0.25), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.4;
 }
 
 #logo {
   position: absolute;
-  bottom: 28px;
-  right: 28px;
-  font-size: 22px;
-  color: rgba(201, 168, 108, 0.35);
+  bottom: 24px;
+  right: 24px;
+  font-size: 14px;
+  color: rgba(201, 168, 108, 0.18);
   cursor: pointer;
-  padding: 12px;
+  padding: 16px;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  z-index: 10;
 }
 
 #hint {
@@ -94,11 +189,11 @@ html, body {
   transform: translate(-50%, -50%);
   font-size: 13px;
   letter-spacing: 0.3em;
-  color: rgba(201, 168, 108, 0.6);
+  color: rgba(201, 168, 108, 0.55);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
-  z-index: 10;
+  z-index: 20;
 }
 
 #hint.show {
