@@ -15,22 +15,24 @@
 </head>
 <body>
   <div id="app">
-    <div id="pointer-wrapper">
+    <div id="pointer-container">
+      <!-- Zentrale Schraube / Drehpunkt -->
+      <div id="pivot"></div>
+      <!-- Der Zeigestock, der sich um die Mitte dreht -->
       <div id="pointer">
-        <svg viewBox="0 0 100 280" xmlns="http://www.w3.org/2000/svg">
-          <!-- Zeigefinger / Zeigestock-Spitze -->
-          <path d="M50 20 
-                   C 42 20, 38 32, 38 48
-                   L 38 180
-                   C 38 190, 42 198, 50 198
-                   C 58 198, 62 190, 62 180
-                   L 62 48
-                   C 62 32, 58 20, 50 20 Z"
-                fill="none" stroke="#c9a86c" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Fingerspitze etwas abgerundet / markiert -->
-          <ellipse cx="50" cy="28" rx="9" ry="12" fill="none" stroke="#c9a86c" stroke-width="1.8"/>
-          <!-- leichter Schatten / Tiefe am Ansatz -->
-          <path d="M42 175 L 58 175" stroke="#c9a86c" stroke-width="1.2" opacity="0.5"/>
+        <svg viewBox="0 0 40 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stab -->
+          <line x1="20" y1="20" x2="20" y2="160" stroke="#c9a86c" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Fingerspitze / Spitze -->
+          <path d="M20 12 
+                   C 14 12, 12 20, 12 28
+                   L 12 40
+                   C 12 46, 16 50, 20 50
+                   C 24 50, 28 46, 28 40
+                   L 28 28
+                   C 28 20, 26 12, 20 12 Z"
+                fill="none" stroke="#c9a86c" stroke-width="1.8"/>
+          <ellipse cx="20" cy="18" rx="6" ry="8" fill="none" stroke="#c9a86c" stroke-width="1.4"/>
         </svg>
       </div>
     </div>
