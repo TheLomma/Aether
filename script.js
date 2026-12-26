@@ -335,9 +335,7 @@ let settings = {
   size: 1,
   particles: true,
   bgMove: true,
-  night: false,
-  calibrationHint: false,
-  fullscreen: false,
+  sound: false,
   lang: 'de',
   defaultDir: 0,
   resetGesture: 'both',
@@ -382,9 +380,6 @@ function applySettings() {
   pointer.style.filter = `brightness(${settings.brightness}) drop-shadow(0 6px 12px rgba(0,0,0,0.25))`;
   pointer.style.transform = `scale(${settings.size})`;
   document.getElementById('app').style.setProperty('--bg-move', settings.bgMove ? '1' : '0');
-  if (settings.fullscreen && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
   if (!settings.particles) document.getElementById('particles').style.display = 'none';
   else document.getElementById('particles').style.display = '';
 }
@@ -401,9 +396,7 @@ function openSettings() {
   document.getElementById('setSize').value = settings.size;
   document.getElementById('setParticles').checked = settings.particles;
   document.getElementById('setBgMove').checked = settings.bgMove;
-  document.getElementById('setNight').checked = settings.night;
-  document.getElementById('setCalibration').checked = settings.calibrationHint;
-  document.getElementById('setFullscreen').checked = settings.fullscreen;
+  document.getElementById('setSound').checked = settings.sound;
   document.getElementById('setLang').value = settings.lang;
   document.getElementById('setDefaultDir').value = settings.defaultDir;
   document.getElementById('setResetGesture').value = settings.resetGesture;
@@ -431,7 +424,6 @@ function closeSettings() {
   settings.particles = document.getElementById('setParticles').checked;
   settings.bgMove = document.getElementById('setBgMove').checked;
   settings.sound = document.getElementById('setSound').checked;
-  settings.fullscreen = document.getElementById('setFullscreen').checked;
   settings.lang = document.getElementById('setLang').value;
   settings.defaultDir = parseInt(document.getElementById('setDefaultDir').value, 10);
   settings.resetGesture = document.getElementById('setResetGesture').value;
