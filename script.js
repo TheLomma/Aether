@@ -480,10 +480,13 @@ logo.addEventListener('click', (e) => {
 document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
-// --- Vorbereitungsmodus (über Menü) ---
+// --- Vorbereitungsmodus (Live-Kompass) ---
+let prepActive = false;
+
 document.getElementById('openPrep').addEventListener('click', () => {
   document.getElementById('settings').classList.add('hidden');
   document.getElementById('prep-mode').classList.remove('hidden');
+  prepActive = true;
   if (settings.calibrationHint) {
     showHint(settings.lang === 'en' ? 'move phone in figure-8' : 'Telefon in Acht bewegen');
   }
@@ -491,7 +494,21 @@ document.getElementById('openPrep').addEventListener('click', () => {
 
 document.getElementById('closePrep').addEventListener('click', () => {
   document.getElementById('prep-mode').classList.add('hidden');
+  prepActive = false;
 });
+
+function onOrientation(event) {
+  currentHeading = getHeading(event);
+  if (isActive && !searching) {
+    updatePointer();
+  }
+  if (prepActive) {
+    const compass = document.getElementById('live-compass');
+    if (compass) {
+      compass.style.transform = `rotate(${-currentHeading}deg)`;
+    }
+  }
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

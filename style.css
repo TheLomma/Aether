@@ -260,11 +260,22 @@ html, body {
   position: relative;
 }
 
-.compass-ring .dir {
+.cross-h, .cross-v {
   position: absolute;
-  color: #c9a86c;
-  font-size: 16px;
-  letter-spacing: 0.1em;
+  background: rgba(201, 168, 108, 0.35);
+  pointer-events: none;
+}
+.cross-h {
+  width: 100%;
+  height: 1px;
+  top: 50%;
+  left: 0;
+}
+.cross-v {
+  width: 1px;
+  height: 100%;
+  left: 50%;
+  top: 0;
 }
 
 .compass-ring .n { top: 8px; left: 50%; transform: translateX(-50%); }
