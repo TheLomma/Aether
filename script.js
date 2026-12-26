@@ -96,7 +96,7 @@ async function requestPermission() {
   }
 }
 
-// Suchen-Animation mit Nachschwingen und Partikeln
+// Suchen-Animation mit mehrfachem Drehen
 async function searchAnimation() {
   searching = true;
   pointer.classList.remove('idle');
@@ -105,23 +105,22 @@ async function searchAnimation() {
   document.getElementById('pivot').classList.add('active');
 
   const start = performance.now();
-  const searchDuration = 1400;
-  const settleDuration = 1000;
-  const startAngle = -35;
+  const spinDuration = 2200;
+  const settleDuration = 900;
+  const spins = 2.6;
   const targetAngle = (targetDirection - currentHeading + offset + 360) % 360;
 
   function step(now) {
     const elapsed = now - start;
     let angle;
 
-    if (elapsed < searchDuration) {
-      const t = elapsed / searchDuration;
+    if (elapsed < spinDuration) {
+      const t = elapsed / spinDuration;
       const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-      angle = startAngle + (targetAngle - startAngle) * ease;
-    } else if (elapsed < searchDuration + settleDuration) {
-      const t = (elapsed - searchDuration) / settleDuration;
-      // weicheres Federn
-      const overshoot = Math.sin(t * Math.PI * 1.8) * (1 - t) * 6.5;
+      angle = -spins * 360 * (1 - ease) + targetAngle * ease;
+    } else if (elapsed < spinDuration + settleDuration) {
+      const t = (elapsed - spinDuration) / settleDuration;
+      const overshoot = Math.sin(t * Math.PI * 1.6) * (1 - t) * 5;
       angle = targetAngle + overshoot;
     } else {
       searching = false;
@@ -480,35 +479,10 @@ logo.addEventListener('click', (e) => {
 document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
-// --- Vorbereitungsmodus (Live-Kompass) ---
-let prepActive = false;
-
-document.getElementById('openPrep').addEventListener('click', () => {
-  document.getElementById('settings').classList.add('hidden');
-  document.getElementById('prep-mode').classList.remove('hidden');
-  prepActive = true;
-  if (settings.calibrationHint) {
-    showHint(settings.lang === 'en' ? 'move phone in figure-8' : 'Telefon in Acht bewegen');
-  }
-});
-
-document.getElementById('closePrep').addEventListener('click', () => {
-  document.getElementById('prep-mode').classList.add('hidden');
-  prepActive = false;
-});
-
-function onOrientation(event) {
-  currentHeading = getHeading(event);
-  if (isActive && !searching) {
-    updatePointer();
-  }
-  if (prepActive) {
-    const compass = document.getElementById('live-compass');
-    if (compass) {
-      compass.style.transform = `rotate(${-currentHeading}deg)`;
-    }
-  }
-}
+pointer.classList.add('idle');
+loadSettings();
+applyDayNight();
+setInterval(applyDayNight, 60000);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
