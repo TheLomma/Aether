@@ -231,7 +231,7 @@ html, body {
   height: 18px;
   border-radius: 50%;
   font-size: 14px;
-  color: rgba(201, 168, 108, 0.18);
+  color: rgba(201, 168, 108, 0.45);
   cursor: pointer;
   display: flex;
   align-items: center;
