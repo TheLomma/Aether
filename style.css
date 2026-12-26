@@ -216,8 +216,78 @@ html, body {
   padding: 24px 28px;
   width: 85%;
   max-width: 320px;
+  max-height: 80vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   color: #e8e6f0;
   font-size: 14px;
+}
+
+#prep-logo {
+  position: absolute;
+  top: 8px;
+  left: 24px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: rgba(201, 168, 108, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#prep-mode {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 18, 0.95);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#prep-mode.hidden { display: none; }
+
+.compass-ring {
+  width: 220px;
+  height: 220px;
+  border: 1px solid rgba(201, 168, 108, 0.4);
+  border-radius: 50%;
+  position: relative;
+}
+
+.compass-ring .dir {
+  position: absolute;
+  color: #c9a86c;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+.compass-ring .n { top: 8px; left: 50%; transform: translateX(-50%); }
+.compass-ring .e { right: 8px; top: 50%; transform: translateY(-50%); }
+.compass-ring .s { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.compass-ring .w { left: 8px; top: 50%; transform: translateY(-50%); }
+
+#closePrep {
+  margin-top: 32px;
+  padding: 12px 32px;
+  background: transparent;
+  border: 1px solid rgba(201, 168, 108, 0.5);
+  color: #c9a86c;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#app.night {
+  background: #050508;
+}
+#app.night #pointer {
+  filter: brightness(0.7) drop-shadow(0 4px 8px rgba(0,0,0,0.4));
 }
 
 .settings-inner h3 {

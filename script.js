@@ -336,7 +336,8 @@ let settings = {
   size: 1,
   particles: true,
   bgMove: true,
-  sound: false,
+  night: false,
+  calibrationHint: false,
   fullscreen: false,
   lang: 'de',
   defaultDir: 0,
@@ -401,7 +402,8 @@ function openSettings() {
   document.getElementById('setSize').value = settings.size;
   document.getElementById('setParticles').checked = settings.particles;
   document.getElementById('setBgMove').checked = settings.bgMove;
-  document.getElementById('setSound').checked = settings.sound;
+  document.getElementById('setNight').checked = settings.night;
+  document.getElementById('setCalibration').checked = settings.calibrationHint;
   document.getElementById('setFullscreen').checked = settings.fullscreen;
   document.getElementById('setLang').value = settings.lang;
   document.getElementById('setDefaultDir').value = settings.defaultDir;
@@ -478,8 +480,28 @@ logo.addEventListener('click', (e) => {
 document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
-pointer.classList.add('idle');
-loadSettings();
+// --- Vorbereitungsmodus ---
+let prepTapCount = 0;
+let prepTapTimer = null;
+const prepLogo = document.getElementById('prep-logo');
+
+prepLogo.addEventListener('click', (e) => {
+  e.stopPropagation();
+  prepTapCount++;
+  clearTimeout(prepTapTimer);
+  prepTapTimer = setTimeout(() => { prepTapCount = 0; }, 2000);
+  if (prepTapCount >= 4) {
+    prepTapCount = 0;
+    document.getElementById('prep-mode').classList.remove('hidden');
+    if (settings.calibrationHint) {
+      showHint(settings.lang === 'en' ? 'move phone in figure-8' : 'Telefon in Acht bewegen');
+    }
+  }
+});
+
+document.getElementById('closePrep').addEventListener('click', () => {
+  document.getElementById('prep-mode').classList.add('hidden');
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
