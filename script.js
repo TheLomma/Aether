@@ -480,22 +480,12 @@ logo.addEventListener('click', (e) => {
 document.addEventListener('touchstart', handlePointer, { passive: true });
 document.addEventListener('click', handlePointer);
 
-// --- Vorbereitungsmodus ---
-let prepTapCount = 0;
-let prepTapTimer = null;
-const prepLogo = document.getElementById('prep-logo');
-
-prepLogo.addEventListener('click', (e) => {
-  e.stopPropagation();
-  prepTapCount++;
-  clearTimeout(prepTapTimer);
-  prepTapTimer = setTimeout(() => { prepTapCount = 0; }, 2000);
-  if (prepTapCount >= 4) {
-    prepTapCount = 0;
-    document.getElementById('prep-mode').classList.remove('hidden');
-    if (settings.calibrationHint) {
-      showHint(settings.lang === 'en' ? 'move phone in figure-8' : 'Telefon in Acht bewegen');
-    }
+// --- Vorbereitungsmodus (über Menü) ---
+document.getElementById('openPrep').addEventListener('click', () => {
+  document.getElementById('settings').classList.add('hidden');
+  document.getElementById('prep-mode').classList.remove('hidden');
+  if (settings.calibrationHint) {
+    showHint(settings.lang === 'en' ? 'move phone in figure-8' : 'Telefon in Acht bewegen');
   }
 });
 
